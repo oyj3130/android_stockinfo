@@ -10,6 +10,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
@@ -82,6 +83,11 @@ public class no3 extends Fragment {
                 }
             }
         });
+
+        // JavaScript 활성화
+        WebSettings webSettings = webView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+
         String htmlData = "<html><body><h1>Hello World no3!</h1></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;
