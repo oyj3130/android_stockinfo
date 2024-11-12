@@ -1,5 +1,6 @@
 package com.example.myapplication;
 
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -66,6 +67,11 @@ public class no1 extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_no1, container, false);
         webView = view.findViewById(R.id.webView);
+
+        // mixed content 허용
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
         // WebViewClient 설정
         //webView.setWebViewClient(new WebViewClient());
         webView.setWebViewClient(new WebViewClient() {
@@ -100,5 +106,8 @@ public class no1 extends Fragment {
             String newUrl = no1_default_url + url.replace(" ", "+"); // 띄어쓰기를 +로 변경
             webView.loadUrl(newUrl);
         }
+    }
+    public WebView getWebView() {
+        return webView;
     }
 }

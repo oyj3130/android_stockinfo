@@ -150,5 +150,33 @@ public class MainActivity extends AppCompatActivity {
             viewPager.setUserInputEnabled(false);
         }
     }
+    @Override
+    public void onBackPressed() {
+        ViewPager2 viewPager = findViewById(R.id.viewPager);
+        int currentItem = viewPager.getCurrentItem();
 
+        Fragment currentFragment = getSupportFragmentManager().findFragmentByTag("f" + currentItem);
+
+        if (currentFragment instanceof no1) {
+            WebView webView = ((no1) currentFragment).getWebView();
+            if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+                return;
+            }
+        } else if (currentFragment instanceof no2) {
+            WebView webView = ((no2) currentFragment).getWebView();
+            if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+                return;
+            }
+        } else if (currentFragment instanceof no3) {
+            WebView webView = ((no3) currentFragment).getWebView();
+            if (webView != null && webView.canGoBack()){
+                webView.goBack();
+                return;
+            }
+        }
+
+        super.onBackPressed();
+    }
 }
