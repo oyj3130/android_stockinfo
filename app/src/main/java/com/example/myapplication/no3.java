@@ -5,12 +5,14 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.viewpager2.widget.ViewPager2;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -64,7 +66,22 @@ public class no3 extends Fragment {
         View view = inflater.inflate(R.layout.fragment_no3, container, false);
         webView = view.findViewById(R.id.webView);
         // WebViewClient 설정
-        webView.setWebViewClient(new WebViewClient());
+        //webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // 웹페이지 로딩 완료 시 토스트 메시지 표시
+                Toast.makeText(getActivity(), "web3 로딩 완료", Toast.LENGTH_SHORT).show();
+
+                // MainActivity의 loadedWebViewCount 증가
+                MainActivity activity = (MainActivity) getActivity();
+                if (activity.loadedWebViewCount == 3) { // 모든 웹뷰 로딩 완료
+                    ViewPager2 viewPager = activity.findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
+                    viewPager.setUserInputEnabled(false);
+                }
+            }
+        });
         String htmlData = "<html><body><h1>Hello World no3!</h1></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;

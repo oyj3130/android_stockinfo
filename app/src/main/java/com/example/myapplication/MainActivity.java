@@ -28,10 +28,13 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 import android.os.Handler;
+import android.widget.Toast;
 
 import com.example.myapplication.no1; // Import no1 class
 
 public class MainActivity extends AppCompatActivity {
+
+    public int loadedWebViewCount = 0; // 로딩 완료된 웹뷰 개수
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         ScreenSlidePagerAdapter adapter = new ScreenSlidePagerAdapter(this);
         ViewPager2 viewPager = (ViewPager2) findViewById(R.id.viewPager); // Add this line
         viewPager.setAdapter(adapter);
+        viewPager.setOffscreenPageLimit(2); // 화면 밖에 있는 2개의 프래그먼트도 생성
 
         new TabLayoutMediator(
                 findViewById(R.id.tabLayout),
@@ -76,6 +80,7 @@ public class MainActivity extends AppCompatActivity {
 
                 no2 fragment2 = (no2) getSupportFragmentManager().findFragmentByTag("f1");
                 if (fragment2 != null) {
+
                     fragment2.loadUrl(sendurl);
                 }
 
@@ -92,6 +97,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }, 3000); // 1초 후에 스와이프 비활성화
 
+                loadedWebViewCount = 0; // 로딩 완료된 웹뷰 개수 초기화
             }
         });
     }
@@ -104,14 +110,32 @@ public class MainActivity extends AppCompatActivity {
         @NonNull
         @Override
         public Fragment createFragment(int position) {
+            Fragment fragment;
+            Log.d("MainActivity", "oyjdebug createFragment called with position: " + position);
             switch (position) {
                 case 0:
-                    return new no1();
+                    fragment = new no1();
+                    break;
                 case 1:
-                    return new no2(); // TODO: Replace with other fragments for Tuesday and Wednesday
+                    fragment = new no2();
+                    break;
                 default:
-                    return new no3();
+                    fragment = new no3();
+                    break;
             }
+            fragment.setArguments(new Bundle()); // Bundle을 생성하여 태그를 저장할 공간을 만듭니다.
+            fragment.getArguments().putString("fragmentTag", "f" + position); // 태그를 저장합니다.
+
+            // 프래그먼트 생성 시점에 URL 로드
+            if (fragment instanceof no1) {
+                ((no1) fragment).loadUrl("초기 URL"); // no1 프래그먼트의 경우
+            } else if (fragment instanceof no2) {
+                ((no2) fragment).loadUrl("초기 URL"); // no2 프래그먼트의 경우
+            } else if (fragment instanceof no3) {
+                ((no3) fragment).loadUrl("초기 URL"); // no3 프래그먼트의 경우
+            }
+
+            return fragment;
         }
 
         @Override
@@ -119,6 +143,12 @@ public class MainActivity extends AppCompatActivity {
             return 3;
         }
     }
-
+    public void increaseLoadedWebViewCount() {
+        loadedWebViewCount++;
+        if (loadedWebViewCount == 3) { // 모든 웹뷰 로딩 완료
+            ViewPager2 viewPager = findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
+            viewPager.setUserInputEnabled(false);
+        }
+    }
 
 }
