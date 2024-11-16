@@ -83,7 +83,7 @@ public class no3 extends Fragment {
 
                 // MainActivity의 loadedWebViewCount 증가
                 MainActivity activity = (MainActivity) getActivity();
-                if (activity.loadedWebViewCount == 4) { // 모든 웹뷰 로딩 완료
+                if (activity.loadedWebViewCount == 6) { // 모든 웹뷰 로딩 완료
                     ViewPager2 viewPager = activity.findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
                     viewPager.setUserInputEnabled(false);
                 }

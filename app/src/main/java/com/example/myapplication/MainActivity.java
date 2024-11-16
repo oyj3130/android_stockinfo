@@ -36,6 +36,11 @@ public class MainActivity extends AppCompatActivity {
 
     public int loadedWebViewCount = 0; // 로딩 완료된 웹뷰 개수
 
+    private String sendurl;
+    public String getSendurl() {
+        return sendurl;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -44,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
         ScreenSlidePagerAdapter adapter = new ScreenSlidePagerAdapter(this);
         ViewPager2 viewPager = (ViewPager2) findViewById(R.id.viewPager); // Add this line
         viewPager.setAdapter(adapter);
-        viewPager.setOffscreenPageLimit(4); // 화면 밖에 있는 4개의 프래그먼트도 생성
+        viewPager.setOffscreenPageLimit(5); // 화면 밖에 있는 5개의 프래그먼트도 생성
 
         new TabLayoutMediator(
                 findViewById(R.id.tabLayout),
@@ -66,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
                         case 4:
                             tab.setText("MS Bing");
                             break;
+                        case 5:
+                            tab.setText("ChatGpt");
+                            break;
                     }
                 }
         ).attach();
@@ -77,7 +85,7 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 EditText texturl;
                 texturl = findViewById(R.id.search_text);
-                String sendurl = texturl.getText().toString();
+                sendurl = texturl.getText().toString();
 
                 no1 fragment1 = (no1) getSupportFragmentManager().findFragmentByTag("f0");
                 if (fragment1 != null) {
@@ -86,7 +94,6 @@ public class MainActivity extends AppCompatActivity {
 
                 no2 fragment2 = (no2) getSupportFragmentManager().findFragmentByTag("f1");
                 if (fragment2 != null) {
-
                     fragment2.loadUrl(sendurl);
                 }
 
@@ -103,6 +110,11 @@ public class MainActivity extends AppCompatActivity {
                 no5 fragment5 = (no5) getSupportFragmentManager().findFragmentByTag("f4");
                 if (fragment5 != null) {
                     fragment5.loadUrl(sendurl);
+                }
+
+                no6 fragment6 = (no6) getSupportFragmentManager().findFragmentByTag("f5");
+                if (fragment6 != null) {
+                    fragment6.loadUrl(sendurl);
                 }
 
                 new Handler().postDelayed(new Runnable() {
@@ -144,6 +156,9 @@ public class MainActivity extends AppCompatActivity {
                 case 4:
                     fragment = new no5();
                     break;
+                case 5:
+                    fragment = new no6();
+                    break;
                 default:
                     fragment = new no1(); // 기본값으로 no1 프래그먼트 사용
                     break;
@@ -162,6 +177,8 @@ public class MainActivity extends AppCompatActivity {
                 ((no4) fragment).loadUrl("초기 URL"); // no4 프래그먼트의 경우
             } else if (fragment instanceof no5) {
                 ((no5) fragment).loadUrl("초기 URL"); // no5 프래그먼트의 경우
+            } else if (fragment instanceof no6) {
+                ((no6) fragment).loadUrl("초기 URL"); // no6 프래그먼트의 경우
             }
 
 
@@ -170,7 +187,7 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public int getItemCount() {
-            return 5;
+            return 6;
         }
     }
     public void increaseLoadedWebViewCount() {
@@ -213,6 +230,12 @@ public class MainActivity extends AppCompatActivity {
             }
         } else if (currentFragment instanceof no5) {
             WebView webView = ((no5) currentFragment).getWebView();
+            if (webView != null && webView.canGoBack()){
+                webView.goBack();
+                return;
+            }
+        } else if (currentFragment instanceof no6) {
+            WebView webView = ((no6) currentFragment).getWebView();
             if (webView != null && webView.canGoBack()){
                 webView.goBack();
                 return;

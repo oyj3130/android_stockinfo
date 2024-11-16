@@ -8,6 +8,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
+import android.os.Looper;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +17,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.os.Handler; // Handler 클래스 import
 
 /**
  * A simple {@link Fragment} subclass.
@@ -85,16 +88,47 @@ public class no5 extends Fragment {
 
                 // MainActivity의 loadedWebViewCount 증가
                 MainActivity activity = (MainActivity) getActivity();
-                if (activity.loadedWebViewCount == 4) { // 모든 웹뷰 로딩 완료
+                if (activity.loadedWebViewCount == 6) { // 모든 웹뷰 로딩 완료
                     ViewPager2 viewPager = activity.findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
                     viewPager.setUserInputEnabled(false);
                 }
+
+                //chatgpt 테스트
+                /*
+                Log.d("MainActivity", "oyjdebug chatgpt ");
+                if (url.equals("https://chatgpt.com/")){
+                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            view.evaluateJavascript("javascript:(function() { " +
+                                    "document.querySelector('#prompt-textarea').textContent = '서울 맛집'; " +
+                                    "document.querySelector('[data-testid=\"send-button\"]').click(); " +
+                                    "})()", null);
+                        }
+                    }, 5000); // 5초 (5000 밀리초) 지연
+                }
+                 */
             }
         });
 
         // JavaScript 활성화
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
+
+        //bing copilot 사용을 위한 추가 설정 테스트
+        webSettings.setDomStorageEnabled(true); // DOM Storage 활성화
+        webSettings.setDatabaseEnabled(true); // Web Database 활성화
+        webSettings.setAllowFileAccess(true); // 파일 접근 허용
+        webSettings.setAllowContentAccess(true); //콘텐츠 접근 허용
+        webSettings.setSupportMultipleWindows(true); // 멀티 윈도우 지원
+        webSettings.setSupportZoom(true); // 확대/축소 지원
+        webSettings.setBuiltInZoomControls(true); // 내장 확대/축소 컨트롤 활성화
+        webSettings.setDisplayZoomControls(false); // 확대/축소 컨트롤 표시 여부
+        webSettings.setLoadWithOverviewMode(true); // 개요 모드로 로드
+        webSettings.setUseWideViewPort(true); // Wide Viewport 사용
+        webSettings.setAllowFileAccessFromFileURLs(true); // 파일 URL에서 파일 접근 허용
+        webSettings.setAllowUniversalAccessFromFileURLs(true); // 파일 URL에서 모든 접근 허용
+        webSettings.setMediaPlaybackRequiresUserGesture(false); // 미디어 재생 시 사용자 제스처 필요 여부
 
         String htmlData = "<html><body><h1>Hello World no5!</h1></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
@@ -106,6 +140,9 @@ public class no5 extends Fragment {
             if (webView != null) {
                 //String no4_default_url = "https://www.google.co.kr/search?q=";
                 String default_url = "https://www.bing.com/search?q=";
+                //String default_url = "https://chatgpt.com";
+                //webView.loadUrl(default_url);
+
                 String newUrl = default_url + url.replace(" ", "+"); // 띄어쓰기를 +로 변경
                 webView.loadUrl(newUrl);
             }
