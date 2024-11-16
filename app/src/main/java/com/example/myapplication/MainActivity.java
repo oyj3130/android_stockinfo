@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
         ScreenSlidePagerAdapter adapter = new ScreenSlidePagerAdapter(this);
         ViewPager2 viewPager = (ViewPager2) findViewById(R.id.viewPager); // Add this line
         viewPager.setAdapter(adapter);
-        viewPager.setOffscreenPageLimit(2); // 화면 밖에 있는 2개의 프래그먼트도 생성
+        viewPager.setOffscreenPageLimit(4); // 화면 밖에 있는 4개의 프래그먼트도 생성
 
         new TabLayoutMediator(
                 findViewById(R.id.tabLayout),
@@ -52,13 +52,19 @@ public class MainActivity extends AppCompatActivity {
                 (tab, position) -> {
                     switch (position) {
                         case 0:
-                            tab.setText("Monday");
+                            tab.setText("Naver");
                             break;
                         case 1:
-                            tab.setText("Tuesday");
+                            tab.setText("Google");
                             break;
                         case 2:
-                            tab.setText("Wednesday");
+                            tab.setText("Youtube");
+                            break;
+                        case 3:
+                            tab.setText("Daum");
+                            break;
+                        case 4:
+                            tab.setText("MS Bing");
                             break;
                     }
                 }
@@ -89,15 +95,25 @@ public class MainActivity extends AppCompatActivity {
                     fragment3.loadUrl(sendurl);
                 }
 
+                no4 fragment4 = (no4) getSupportFragmentManager().findFragmentByTag("f3");
+                if (fragment4 != null) {
+                    fragment4.loadUrl(sendurl);
+                }
+
+                no5 fragment5 = (no5) getSupportFragmentManager().findFragmentByTag("f4");
+                if (fragment5 != null) {
+                    fragment5.loadUrl(sendurl);
+                }
+
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
                         ViewPager2 viewPager = findViewById(R.id.viewPager);
                         viewPager.setUserInputEnabled(false);
                     }
-                }, 3000); // 1초 후에 스와이프 비활성화
+                }, 500); // 1초 후에 스와이프 비활성화
 
-                loadedWebViewCount = 0; // 로딩 완료된 웹뷰 개수 초기화
+
             }
         });
     }
@@ -119,8 +135,17 @@ public class MainActivity extends AppCompatActivity {
                 case 1:
                     fragment = new no2();
                     break;
-                default:
+                case 2:
                     fragment = new no3();
+                    break;
+                case 3:
+                    fragment = new no4();
+                    break;
+                case 4:
+                    fragment = new no5();
+                    break;
+                default:
+                    fragment = new no1(); // 기본값으로 no1 프래그먼트 사용
                     break;
             }
             fragment.setArguments(new Bundle()); // Bundle을 생성하여 태그를 저장할 공간을 만듭니다.
@@ -133,19 +158,24 @@ public class MainActivity extends AppCompatActivity {
                 ((no2) fragment).loadUrl("초기 URL"); // no2 프래그먼트의 경우
             } else if (fragment instanceof no3) {
                 ((no3) fragment).loadUrl("초기 URL"); // no3 프래그먼트의 경우
+            } else if (fragment instanceof no4) {
+                ((no4) fragment).loadUrl("초기 URL"); // no4 프래그먼트의 경우
+            } else if (fragment instanceof no5) {
+                ((no5) fragment).loadUrl("초기 URL"); // no5 프래그먼트의 경우
             }
+
 
             return fragment;
         }
 
         @Override
         public int getItemCount() {
-            return 3;
+            return 5;
         }
     }
     public void increaseLoadedWebViewCount() {
         loadedWebViewCount++;
-        if (loadedWebViewCount == 3) { // 모든 웹뷰 로딩 완료
+        if (loadedWebViewCount == 5) { // 모든 웹뷰 로딩 완료
             ViewPager2 viewPager = findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
             viewPager.setUserInputEnabled(false);
         }
@@ -175,7 +205,20 @@ public class MainActivity extends AppCompatActivity {
                 webView.goBack();
                 return;
             }
+        } else if (currentFragment instanceof no4) {
+            WebView webView = ((no4) currentFragment).getWebView();
+            if (webView != null && webView.canGoBack()){
+                webView.goBack();
+                return;
+            }
+        } else if (currentFragment instanceof no5) {
+            WebView webView = ((no5) currentFragment).getWebView();
+            if (webView != null && webView.canGoBack()){
+                webView.goBack();
+                return;
+            }
         }
+
 
         super.onBackPressed();
     }

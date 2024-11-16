@@ -1,0 +1,118 @@
+package com.example.myapplication;
+
+import android.os.Build;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.viewpager2.widget.ViewPager2;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+/**
+ * A simple {@link Fragment} subclass.
+ * Use the {@link no4#newInstance} factory method to
+ * create an instance of this fragment.
+ */
+public class no4 extends Fragment {
+
+    // TODO: Rename parameter arguments, choose names that match
+    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+    private static final String ARG_PARAM1 = "param1";
+    private static final String ARG_PARAM2 = "param2";
+
+    // TODO: Rename and change types of parameters
+    private String mParam1;
+    private String mParam2;
+
+    public no4() {
+        // Required empty public constructor
+    }
+
+    /**
+     * Use this factory method to create a new instance of
+     * this fragment using the provided parameters.
+     *
+     * @param param1 Parameter 1.
+     * @param param2 Parameter 2.
+     * @return A new instance of fragment no4.
+     */
+    // TODO: Rename and change types and number of parameters
+    public static no4 newInstance(String param1, String param2) {
+        no4 fragment = new no4();
+        Bundle args = new Bundle();
+        args.putString(ARG_PARAM1, param1);
+        args.putString(ARG_PARAM2, param2);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+            mParam1 = getArguments().getString(ARG_PARAM1);
+            mParam2 = getArguments().getString(ARG_PARAM2);
+        }
+    }
+
+    private WebView webView;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_no4, container, false);
+        webView = view.findViewById(R.id.webView);
+        // WebViewClient 설정
+        //webView.setWebViewClient(new WebViewClient());
+
+        // mixed content 허용
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // 웹페이지 로딩 완료 시 토스트 메시지 표시
+                Toast.makeText(getActivity(), "web4 로딩 완료", Toast.LENGTH_SHORT).show();
+
+                // MainActivity의 loadedWebViewCount 증가
+                MainActivity activity = (MainActivity) getActivity();
+                if (activity.loadedWebViewCount == 4) { // 모든 웹뷰 로딩 완료
+                    ViewPager2 viewPager = activity.findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
+                    viewPager.setUserInputEnabled(false);
+                }
+            }
+        });
+
+        // JavaScript 활성화
+        WebSettings webSettings = webView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+
+        String htmlData = "<html><body><h1>Hello World no4!</h1></body></html>";
+        webView.loadData(htmlData, "text/html", "UTF-8");
+        return view;
+    }
+
+    public void loadUrl(String url) {
+        if (webView != null) {
+            if (webView != null) {
+                //String default_url = "https://www.google.co.kr/search?q=";
+                String default_url = "https://m.search.daum.net/search?w=tot&q=";
+                String newUrl = default_url + url.replace(" ", "+"); // 띄어쓰기를 +로 변경
+                webView.loadUrl(newUrl);
+            }
+        }
+    }
+
+    public WebView getWebView() {
+        return webView;
+    }
+}

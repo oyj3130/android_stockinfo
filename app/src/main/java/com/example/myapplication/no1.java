@@ -83,7 +83,7 @@ public class no1 extends Fragment {
 
                 // MainActivity의 loadedWebViewCount 증가
                 MainActivity activity = (MainActivity) getActivity();
-                if (activity.loadedWebViewCount == 3) { // 모든 웹뷰 로딩 완료
+                if (activity.loadedWebViewCount == 4) { // 모든 웹뷰 로딩 완료
                     ViewPager2 viewPager = activity.findViewById(R.id.viewPager); // ViewPager2 타입으로 캐스팅
                     viewPager.setUserInputEnabled(false);
                 }
@@ -102,8 +102,10 @@ public class no1 extends Fragment {
 
     public void loadUrl(String url) {
         if (webView != null) {
-            String no1_default_url = "https://m.search.naver.com/search.naver?ssc=tab.m_cafe.all&sm=mtb_jum&query=";
-            String newUrl = no1_default_url + url.replace(" ", "+"); // 띄어쓰기를 +로 변경
+            //String no1_default_url = "https://m.search.naver.com/search.naver?ssc=tab.m_cafe.all&sm=mtb_jum&query=";
+            String default_url = "https://search.naver.com/search.naver?query=";
+
+            String newUrl = default_url + url.replace(" ", "+"); // 띄어쓰기를 +로 변경
             webView.loadUrl(newUrl);
         }
     }
