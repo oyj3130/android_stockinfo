@@ -97,7 +97,7 @@ public class no4 extends Fragment {
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
 
-        String htmlData = "<html><body><h1>Hello World no4!</h1></body></html>";
+        String htmlData = "<html><head><style>body { background-color: gray; }</style></head><body></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;
     }

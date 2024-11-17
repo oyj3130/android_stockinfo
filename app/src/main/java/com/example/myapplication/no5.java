@@ -131,7 +131,7 @@ public class no5 extends Fragment {
         webSettings.setAllowUniversalAccessFromFileURLs(true); // 파일 URL에서 모든 접근 허용
         webSettings.setMediaPlaybackRequiresUserGesture(false); // 미디어 재생 시 사용자 제스처 필요 여부
 
-        String htmlData = "<html><body><h1>Hello World no5!</h1></body></html>";
+        String htmlData = "<html><head><style>body { background-color: gray; }</style></head><body></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;
     }

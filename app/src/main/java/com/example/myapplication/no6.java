@@ -140,7 +140,7 @@ public class no6 extends Fragment {
         //android webview disallowed_useragent 이슈
         webView.getSettings().setUserAgentString("Mozilla/5.0 AppleWebKit/535.19 Chrome/56.0.0 Mobile Safari/535.19");
 
-        String htmlData = "<html><body><h1>Hello World no6!</h1></body></html>";
+        String htmlData = "<html><head><style>body { background-color: gray; }</style></head><body></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;
     }
