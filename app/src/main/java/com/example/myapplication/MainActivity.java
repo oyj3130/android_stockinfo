@@ -86,6 +86,7 @@ public class MainActivity extends AppCompatActivity {
                 EditText texturl;
                 texturl = findViewById(R.id.search_text);
                 sendurl = texturl.getText().toString();
+                //sendurl = Uri.encode(sendurl, "UTF-8"); //
 
                 no1 fragment1 = (no1) getSupportFragmentManager().findFragmentByTag("f0");
                 if (fragment1 != null) {

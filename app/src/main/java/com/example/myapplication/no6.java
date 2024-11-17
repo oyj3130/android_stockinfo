@@ -137,6 +137,9 @@ public class no6 extends Fragment {
         webSettings.setAllowUniversalAccessFromFileURLs(true); // 파일 URL에서 모든 접근 허용
         webSettings.setMediaPlaybackRequiresUserGesture(false); // 미디어 재생 시 사용자 제스처 필요 여부
 
+        //android webview disallowed_useragent 이슈
+        webView.getSettings().setUserAgentString("Mozilla/5.0 AppleWebKit/535.19 Chrome/56.0.0 Mobile Safari/535.19");
+
         String htmlData = "<html><body><h1>Hello World no6!</h1></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;

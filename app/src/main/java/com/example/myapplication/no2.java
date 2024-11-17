@@ -1,5 +1,6 @@
 package com.example.myapplication;
 
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -102,9 +103,10 @@ public class no2 extends Fragment {
 
     public void loadUrl(String url) {
         if (webView != null) {
+            String encodedUrl = Uri.encode(url, "UTF-8"); // URL 인코딩 적용
             //String default_url = "https://m.search.naver.com/search.naver?ssc=tab.m_blog.all&sm=mtb_jum&query=";
             String default_url = "https://www.google.co.kr/search?q=";
-            String newUrl = default_url + url.replace(" ", "+"); // 띄어쓰기를 +로 변경
+            String newUrl = default_url + encodedUrl.replace(" ", "+"); // 띄어쓰기를 +로 변경
             webView.loadUrl(newUrl);
         }
     }
