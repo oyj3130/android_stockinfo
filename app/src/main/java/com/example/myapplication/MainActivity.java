@@ -2,6 +2,8 @@ package com.example.myapplication;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -88,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
         searchBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+
                 EditText texturl;
                 texturl = findViewById(R.id.search_text);
                 sendurl = texturl.getText().toString();
@@ -132,8 +135,12 @@ public class MainActivity extends AppCompatActivity {
                 }, 500); // 1초 후에 스와이프 비활성화
 
                 // 키보드 숨기기
-                InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                inputMethodManager.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
+                // 키보드 숨김 기능 호출 전에 currentFocus 검사
+                if (getCurrentFocus() != null) {
+                    InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                    inputMethodManager.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
+                }
+
 
             }
         });
@@ -254,4 +261,5 @@ public class MainActivity extends AppCompatActivity {
 
         super.onBackPressed();
     }
+
 }
