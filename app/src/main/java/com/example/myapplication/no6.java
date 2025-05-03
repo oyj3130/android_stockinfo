@@ -122,6 +122,23 @@ public class no6 extends Fragment {
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
 
+        // 웹뷰 스크롤 리스너 설정
+        webView.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(View v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
+                if (getActivity() instanceof MainActivity) {
+                    MainActivity mainActivity = (MainActivity) getActivity();
+                    if (mainActivity != null) {
+                        if (scrollY != oldScrollY) {
+                            mainActivity.setViewPagerSwipeEnabled(false); // 스크롤 중일 때 스와이프 비활성화
+                        } else {
+                            mainActivity.setViewPagerSwipeEnabled(true); // 스크롤이 끝났을 때 스와이프 활성화
+                        }
+                    }
+                }
+            }
+        });
+
         //bing copilot 사용을 위한 추가 설정 테스트
         webSettings.setDomStorageEnabled(true); // DOM Storage 활성화
         webSettings.setDatabaseEnabled(true); // Web Database 활성화

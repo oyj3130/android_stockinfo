@@ -95,6 +95,23 @@ public class no3 extends Fragment {
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
 
+        // 웹뷰 스크롤 리스너 설정
+        webView.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(View v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
+                if (getActivity() instanceof MainActivity) {
+                    MainActivity mainActivity = (MainActivity) getActivity();
+                    if (mainActivity != null) {
+                        if (scrollY != oldScrollY) {
+                            mainActivity.setViewPagerSwipeEnabled(false); // 스크롤 중일 때 스와이프 비활성화
+                        } else {
+                            mainActivity.setViewPagerSwipeEnabled(true); // 스크롤이 끝났을 때 스와이프 활성화
+                        }
+                    }
+                }
+            }
+        });
+
         String htmlData = "<html><head><style>body { background-color: gray; }</style></head><body></body></html>";
         webView.loadData(htmlData, "text/html", "UTF-8");
         return view;

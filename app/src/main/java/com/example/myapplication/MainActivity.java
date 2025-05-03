@@ -7,8 +7,11 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
@@ -16,10 +19,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.PopupWindow;
 import android.widget.RelativeLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
@@ -27,6 +32,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.viewpager.widget.ViewPager;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -44,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
     public int loadedWebViewCount = 0; // 로딩 완료된 웹뷰 개수
 
     private String sendurl;
+    private ViewPager2 viewPager; // ViewPager2 변수를 클래스 멤버 변수로 선언
     public String getSendurl() {
         return sendurl;
     }
@@ -53,14 +60,16 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // ViewPager2 설정
         ScreenSlidePagerAdapter adapter = new ScreenSlidePagerAdapter(this);
-        ViewPager2 viewPager = (ViewPager2) findViewById(R.id.viewPager); // Add this line
+        viewPager = findViewById(R.id.viewPager); // ViewPager2 변수 초기화
         viewPager.setAdapter(adapter);
-        viewPager.setOffscreenPageLimit(5); // 화면 밖에 있는 5개의 프래그먼트도 생성
+        viewPager.setOffscreenPageLimit(5);
 
+        // TabLayoutMediator 설정
         new TabLayoutMediator(
                 findViewById(R.id.tabLayout),
-                findViewById(R.id.viewPager),
+                viewPager,
                 (tab, position) -> {
                     switch (position) {
                         case 0:
@@ -85,65 +94,105 @@ public class MainActivity extends AppCompatActivity {
                 }
         ).attach();
 
-
+        // 검색 버튼 설정
         Button searchBtn = findViewById(R.id.search_btn);
-        searchBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        searchBtn.setOnClickListener(v -> performSearch());
 
-                EditText texturl;
-                texturl = findViewById(R.id.search_text);
-                sendurl = texturl.getText().toString();
-                //sendurl = Uri.encode(sendurl, "UTF-8"); //
+        // 검색창 설정 (팝업 창 표시)
+        EditText searchText = findViewById(R.id.search_text);
+        searchText.setOnClickListener(v -> showAlertDialog()); // 메서드 변경
+    }
 
-                no1 fragment1 = (no1) getSupportFragmentManager().findFragmentByTag("f0");
-                if (fragment1 != null) {
-                    fragment1.loadUrl(sendurl);
-                }
+    // 검색 수행 메서드
+    private void performSearch() {
+        EditText texturl = findViewById(R.id.search_text);
+        sendurl = texturl.getText().toString();
 
-                no2 fragment2 = (no2) getSupportFragmentManager().findFragmentByTag("f1");
-                if (fragment2 != null) {
-                    fragment2.loadUrl(sendurl);
-                }
+        // 각 프래그먼트에 URL 로드
+        loadUrlToFragments(sendurl);
 
-                no3 fragment3 = (no3) getSupportFragmentManager().findFragmentByTag("f2");
-                if (fragment3 != null) {
-                    fragment3.loadUrl(sendurl);
-                }
+        // 스와이프 비활성화
+        new Handler().postDelayed(() -> {
+            ViewPager2 viewPager = findViewById(R.id.viewPager);
+            viewPager.setUserInputEnabled(false);
+        }, 500);
 
-                no4 fragment4 = (no4) getSupportFragmentManager().findFragmentByTag("f3");
-                if (fragment4 != null) {
-                    fragment4.loadUrl(sendurl);
-                }
+        // 키보드 숨기기
+        hideKeyboard();
+    }
 
-                no5 fragment5 = (no5) getSupportFragmentManager().findFragmentByTag("f4");
-                if (fragment5 != null) {
-                    fragment5.loadUrl(sendurl);
-                }
+    // AlertDialog 표시 메서드
+    private void showAlertDialog() {
+        // AlertDialog.Builder 생성
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
 
-                no6 fragment6 = (no6) getSupportFragmentManager().findFragmentByTag("f5");
-                if (fragment6 != null) {
-                    fragment6.loadUrl(sendurl);
-                }
+        // 팝업 창 레이아웃 인플레이트
+        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        View popupView = inflater.inflate(R.layout.popup_search, null);
 
-                new Handler().postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        ViewPager2 viewPager = findViewById(R.id.viewPager);
-                        viewPager.setUserInputEnabled(false);
-                    }
-                }, 500); // 1초 후에 스와이프 비활성화
+        // AlertDialog.Builder에 레이아웃 설정
+        builder.setView(popupView);
 
-                // 키보드 숨기기
-                // 키보드 숨김 기능 호출 전에 currentFocus 검사
-                if (getCurrentFocus() != null) {
-                    InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                    inputMethodManager.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
-                }
+        // AlertDialog 생성
+        AlertDialog alertDialog = builder.create();
 
-
-            }
+        // 팝업 창 내 검색창 및 검색 버튼 설정
+        EditText popupSearchText = popupView.findViewById(R.id.popup_search_text);
+        Button popupSearchBtn = popupView.findViewById(R.id.popup_search_btn);
+        popupSearchBtn.setOnClickListener(v -> {
+            sendurl = popupSearchText.getText().toString();
+            loadUrlToFragments(sendurl);
+            alertDialog.dismiss(); // AlertDialog 닫기
         });
+
+        // AlertDialog 표시
+        alertDialog.show();
+    }
+
+    // 각 프래그먼트에 URL 로드 메서드
+    private void loadUrlToFragments(String url) {
+        no1 fragment1 = (no1) getSupportFragmentManager().findFragmentByTag("f0");
+        if (fragment1 != null) {
+            fragment1.loadUrl(url);
+        }
+
+        no2 fragment2 = (no2) getSupportFragmentManager().findFragmentByTag("f1");
+        if (fragment2 != null) {
+            fragment2.loadUrl(url);
+        }
+
+        no3 fragment3 = (no3) getSupportFragmentManager().findFragmentByTag("f2");
+        if (fragment3 != null) {
+            fragment3.loadUrl(url);
+        }
+
+        no4 fragment4 = (no4) getSupportFragmentManager().findFragmentByTag("f3");
+        if (fragment4 != null) {
+            fragment4.loadUrl(url);
+        }
+
+        no5 fragment5 = (no5) getSupportFragmentManager().findFragmentByTag("f4");
+        if (fragment5 != null) {
+            fragment5.loadUrl(url);
+        }
+
+        no6 fragment6 = (no6) getSupportFragmentManager().findFragmentByTag("f5");
+        if (fragment6 != null) {
+            fragment6.loadUrl(url);
+        }
+    }
+
+    // 키보드 숨기기 메서드
+    private void hideKeyboard() {
+        if (getCurrentFocus() != null) {
+            InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            inputMethodManager.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
+        }
+    }
+
+    // ViewPager2 스와이프 제어 메서드
+    public void setViewPagerSwipeEnabled(boolean enabled) {
+        viewPager.setUserInputEnabled(enabled);
     }
 
     private static class ScreenSlidePagerAdapter extends FragmentStateAdapter {
