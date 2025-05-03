@@ -1,11 +1,16 @@
 package com.example.myapplication;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -27,6 +32,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -45,12 +52,19 @@ import android.widget.Toast;
 
 import com.example.myapplication.no1; // Import no1 class
 
+import java.util.ArrayList;
+
 public class MainActivity extends AppCompatActivity {
 
     public int loadedWebViewCount = 0; // 로딩 완료된 웹뷰 개수
-
     private String sendurl;
     private ViewPager2 viewPager; // ViewPager2 변수를 클래스 멤버 변수로 선언
+    private SpeechRecognizer speechRecognizer;
+    private Intent speechRecognizerIntent;
+    private final int MY_PERMISSIONS_REQUEST_RECORD_AUDIO = 1;
+
+    private EditText popupSearchText; // 멤버 변수로 선언
+
     public String getSendurl() {
         return sendurl;
     }
@@ -101,6 +115,9 @@ public class MainActivity extends AppCompatActivity {
         // 검색창 설정 (팝업 창 표시)
         EditText searchText = findViewById(R.id.search_text);
         searchText.setOnClickListener(v -> showAlertDialog()); // 메서드 변경
+
+        // 음성 검색 초기화
+        initializeSpeechRecognizer();
     }
 
     // 검색 수행 메서드
@@ -137,12 +154,18 @@ public class MainActivity extends AppCompatActivity {
         AlertDialog alertDialog = builder.create();
 
         // 팝업 창 내 검색창 및 검색 버튼 설정
-        EditText popupSearchText = popupView.findViewById(R.id.popup_search_text);
+        this.popupSearchText = popupView.findViewById(R.id.popup_search_text); // 멤버 변수에 할당
         Button popupSearchBtn = popupView.findViewById(R.id.popup_search_btn);
+        Button popupVoiceSearchBtn = popupView.findViewById(R.id.popup_voice_search_btn);
         popupSearchBtn.setOnClickListener(v -> {
             sendurl = popupSearchText.getText().toString();
             loadUrlToFragments(sendurl);
             alertDialog.dismiss(); // AlertDialog 닫기
+        });
+
+        // 음성 검색 버튼 클릭 리스너 설정
+        popupVoiceSearchBtn.setOnClickListener(v -> {
+            startVoiceSearch(popupSearchText);
         });
 
         // AlertDialog 표시
@@ -193,6 +216,110 @@ public class MainActivity extends AppCompatActivity {
     // ViewPager2 스와이프 제어 메서드
     public void setViewPagerSwipeEnabled(boolean enabled) {
         viewPager.setUserInputEnabled(enabled);
+    }
+
+    // 음성 검색 초기화 메서드
+    private void initializeSpeechRecognizer() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, MY_PERMISSIONS_REQUEST_RECORD_AUDIO);
+        } else {
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            speechRecognizerIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            speechRecognizerIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            speechRecognizerIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR");
+
+            speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                @Override
+                public void onReadyForSpeech(Bundle params) {
+                    Toast.makeText(MainActivity.this, "음성 검색을 시작합니다.", Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onBeginningOfSpeech() {
+                }
+
+                @Override
+                public void onRmsChanged(float rmsdB) {
+                }
+
+                @Override
+                public void onBufferReceived(byte[] buffer) {
+                }
+
+                @Override
+                public void onEndOfSpeech() {
+                }
+
+                @Override
+                public void onError(int error) {
+                    String message;
+                    switch (error) {
+                        case SpeechRecognizer.ERROR_AUDIO:
+                            message = "오디오 에러";
+                            break;
+                        case SpeechRecognizer.ERROR_CLIENT:
+                            message = "클라이언트 에러";
+                            break;
+                        case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                            message = "권한 없음";
+                            break;
+                        case SpeechRecognizer.ERROR_NETWORK:
+                            message = "네트워크 에러";
+                            break;
+                        case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                            message = "네트워크 타임아웃";
+                            break;
+                        case SpeechRecognizer.ERROR_NO_MATCH:
+                            message = "찾을 수 없음";
+                            break;
+                        case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
+                            message = "RECOGNIZER가 바쁨";
+                            break;
+                        case SpeechRecognizer.ERROR_SERVER:
+                            message = "서버 에러";
+                            break;
+                        case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                            message = "말하는 시간 초과";
+                            break;
+                        default:
+                            message = "알 수 없는 오류";
+                            break;
+                    }
+                    Toast.makeText(MainActivity.this, "에러가 발생하였습니다: " + message, Toast.LENGTH_SHORT).show();
+                }
+
+                public void onResults(Bundle results) {
+                    ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (matches != null && !matches.isEmpty()) {
+                        String recognizedText = matches.get(0);
+                        // 음성 인식 결과를 처리하는 로직
+                        // 예: 검색창에 텍스트 입력
+                        if(popupSearchText != null){
+                            popupSearchText.setText(recognizedText);
+                        }
+                        // 검색 수행
+                        sendurl = recognizedText;
+                        loadUrlToFragments(sendurl);
+                    }
+                }
+
+                @Override
+                public void onPartialResults(Bundle partialResults) {
+                }
+
+                @Override
+                public void onEvent(int eventType, Bundle params) {
+                }
+            });
+        }
+    }
+
+    // 음성 검색 시작 메서드
+    private void startVoiceSearch(EditText popupSearchText) {
+        if (speechRecognizer != null && speechRecognizerIntent != null) {
+            Toast.makeText(this, "음성 입력 중...", Toast.LENGTH_SHORT).show(); // 토스트 메시지 표시
+            speechRecognizer.startListening(speechRecognizerIntent);
+        }
     }
 
     private static class ScreenSlidePagerAdapter extends FragmentStateAdapter {
