@@ -115,8 +115,9 @@ public class no1 extends Fragment {
 
         //String htmlData = "<html><body><h1>Hello World no1!</h1></body></html>";
 
-        String htmlData = "<html><head><style>body { background-color: gray; }</style></head><body></body></html>";
-        webView.loadData(htmlData, "text/html", "UTF-8");
+        //String htmlData = "<html><head><style>body { background-color: gray; }</style></head><body></body></html>";
+        //webView.loadData(htmlData, "text/html", "UTF-8");
+        webView.loadUrl("https://m.stock.naver.com/domestic/home/theme");
         return view;
     }
 
